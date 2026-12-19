@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Familien-Memory</title>
+<meta name="claude:search" content="Ein Foto-Memory im Vollbild: Kartenpaare mit Familienfotos aufdecken und finden, von 2 bis 8 Paaren in je drei Schwierigkeitsstufen. Große Karten auf petrolfarbenem Grund, Töne bei gefundenen Paaren, Sterne als Belohnung und Fotoalben mit allen entdeckten Bildern. Auch bekannt als Pairs, Concentration oder Bilder-Memory.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memory">
+<meta name="theme-color" content="#082d37">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b3d4a;--bar:#082d37;--ink:#fff;--soft:#b9d6dc;--card:#fff;--back:#ff7a59;--acc:#ffd166;--l1:#2bb673;--l2:#f4c430;--l3:#e63946;--blue:#4aa3ff;--gold:#ffc93c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
+button:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.top{flex:none;height:56px;display:flex;align-items:center;gap:10px;padding:0 8px;background:var(--bar)}
+.badge{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.lv{display:flex;gap:4px}
+.lv span{width:34px;height:34px;border-radius:6px;display:grid;place-items:center;font-size:19px;font-weight:700;color:#1b1b1b;opacity:.28}
+.lv span.on{opacity:1;box-shadow:0 0 0 3px #fff}
+.lv span:nth-child(1){background:var(--l1)}.lv span:nth-child(2){background:var(--l2)}.lv span:nth-child(3){background:var(--l3);color:#fff}
+.sp{flex:1}
+.ib{width:48px;height:48px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.ib svg{width:28px;height:28px}
+</style>
+<div id="app">
+<div class="top">
+  <div class="badge"><span id="pairsLbl">2 Paare</span><div class="lv" id="lv"><span>1</span><span>2</span><span>3</span></div></div>
+  <div class="sp"></div>
+  <button class="ib" id="albBtn" aria-label="Alben"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></button>
+  <button class="ib" id="setBtn" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+
+<style>
+#board{flex:1;position:relative;padding:6px}
+#grid{position:absolute;inset:6px;display:grid;gap:6px}
+.c{perspective:1000px;border-radius:6px;width:100%;height:100%}
+.in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.c.up .in,.c.done .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.b{background:var(--back);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.b svg{width:30%;max-width:90px;opacity:.5}
+.f{background:var(--card);transform:rotateY(180deg)}
+.f img{width:100%;height:100%;object-fit:cover;display:block}
+.c.done .f{box-shadow:inset 0 0 0 5px var(--acc)}
+.c.hint .b{animation:glow 1.6s ease-in-out}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 var(--acc)}50%{box-shadow:0 0 0 8px var(--acc);filter:brightness(1.25)}}
+</style>
+<div id="board"><div id="grid"></div></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:10;display:none;background:rgba(4,25,31,.94);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
+.ov.on{display:block}
+.mid{min-height:100%;display:grid;place-items:center;text-align:center}
+#zoom{background:rgba(0,0,0,.85);padding:12px;cursor:pointer}
+#zoom img{max-width:100%;max-height:calc(100vh - 24px);border-radius:6px;display:block;margin:auto;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+h2{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:0 0 10px}
+.ov p{color:var(--soft);margin:0 0 18px;font-size:20px}
+.big{background:var(--acc);color:#1b1b1b;font-weight:700;font-size:22px;padding:16px 28px;border-radius:10px;min-height:60px}
+.stars{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0 22px}
+.st{display:flex;flex-direction:column;align-items:center;font-size:14px;color:var(--soft);gap:2px}
+.st svg{width:44px;height:44px}
+.t0 path{fill:none;stroke:#5d7f87;stroke-width:1.5}.t1 path{fill:#fff}.t2 path{fill:var(--blue)}.t3 path{fill:var(--gold)}
+.t4 path{fill:var(--gold)}.t4 svg{animation:shine 2s ease-in-out infinite}
+@keyframes shine{0%,100%{transform:scale(1) rotate(0);filter:drop-shadow(0 0 2px var(--gold))}50%{transform:scale(1.15) rotate(8deg);filter:drop-shadow(0 0 10px var(--gold))}}
+.st.new svg{animation:pop .6s ease-out}
+</style>
+<div class="ov" id="zoom"></div>
+<div class="ov" id="win"><div class="mid"><div id="winBox"></div></div></div>
+
+<style>
+.panel{max-width:760px;margin:0 auto}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.ph h2{flex:1;margin:0;font-size:32px}
+.close{background:rgba(255,255,255,.14);border-radius:8px;padding:10px 18px;min-height:52px;font-weight:700}
+h3{font-size:20px;margin:22px 0 10px}
+.lvgrid{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:6px;align-items:center}
+.lvgrid .rl{font-weight:700;padding-right:6px}
+.lb{min-height:52px;border-radius:6px;font-weight:700;font-size:20px;color:#1b1b1b}
+.lb.k1{background:var(--l1)}.lb.k2{background:var(--l2)}.lb.k3{background:var(--l3);color:#fff}
+.lb.cur{box-shadow:0 0 0 4px #fff}
+.lb.lock{opacity:.35}
+.lvgrid .st svg{width:34px;height:34px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.12)}
+.tg{min-width:96px;min-height:48px;border-radius:24px;font-weight:700;background:rgba(255,255,255,.14)}
+.tg.on{background:var(--l1);color:#1b1b1b}
+.warn{background:rgba(230,57,70,.25);border-radius:8px;padding:10px 16px;min-height:48px;font-weight:700}
+.small{font-size:14px;color:var(--soft)}
+</style>
+<div class="ov" id="set"><div class="panel">
+  <div class="ph"><h2>Einstellungen</h2><button class="close" data-close="set">Zurück</button></div>
+  <h3>Level wählen</h3>
+  <div class="lvgrid" id="lvgrid"></div>
+  <p class="small" style="margin-top:8px">Ein Stern gibt es für jede geschaffte Stufe 3. Wird sie erneut geschafft, wird der Stern blau, dann gold, dann funkelnd.</p>
+  <div class="row"><span>Töne</span><button class="tg" id="sndTg">An</button></div>
+  <div class="row"><span>Fortschritt zurücksetzen</span><button class="warn" id="reset">Zurücksetzen</button></div>
+</div></div>
+
+<style>
+.alb{margin-bottom:26px}
+.alb h3{display:flex;justify-content:space-between;gap:10px;margin:0 0 10px}
+.alb h3 span{font-weight:400;color:var(--soft);font-size:16px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.th{aspect-ratio:1;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:30px;color:#5d7f87}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+#view{background:rgba(0,0,0,.95);padding:0}
+.vw{position:absolute;inset:0;display:flex;flex-direction:column}
+.vw .vi{flex:1;display:grid;place-items:center;padding:12px;min-height:0}
+.vw .vi img{max-width:100%;max-height:100%;border-radius:6px}
+.vb{display:flex;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom));justify-content:space-between;align-items:center}
+.vb button{background:rgba(255,255,255,.14);border-radius:8px;min-height:56px;min-width:80px;font-weight:700;font-size:22px;padding:0 16px}
+</style>
+<div class="ov" id="alb"><div class="panel">
+  <div class="ph"><h2>Alben</h2><button class="close" data-close="alb">Zurück</button></div>
+  <div id="albList"></div>
+</div></div>
+<div class="ov" id="view"><div class="vw"><div class="vi" id="viewImg"></div><div class="vb"><button id="vPrev" aria-label="Vorheriges Foto">‹</button><span id="vCap" class="small"></span><button id="vNext" aria-label="Nächstes Foto">›</button></div><div class="vb" style="justify-content:center;padding-top:0"><button data-close="view">Schließen</button></div></div></div>
+
+<script>
+{
+/* ===== FOTO-DATENBANK =====
+   Später: echte Fotos als Dateien, z. B. {file:"fotos/urlaub-1978/01.jpg"}.
+   fix:true = feste Fotos für Level 1 (genau 8). Jetzt: gezeichnete Platzhalter. */
+const ALBUMS=[
+ {name:'Beispielalbum Sommer',hue:30,n:10},
+ {name:'Beispielalbum Familie',hue:200,n:10},
+ {name:'Beispielalbum Reisen',hue:130,n:10}
+];
+const motifs=[
+ 'M0 230 Q100 160 200 210 T400 190 V300 H0Z',
+ 'M140 260 V160 L200 110 L260 160 V260Z',
+ 'M200 260 V180 M200 90 C140 100 140 190 200 190 C260 190 260 100 200 90Z',
+ 'M60 260 L160 120 L230 210 L280 150 L360 260Z',
+ 'M120 250 Q200 120 280 250Z'
+];
+function placeholder(a,i){
+  const h=(a.hue+i*23)%360,m=motifs[i%5];
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},70%,78%)"/><stop offset="1" stop-color="hsl(${h},55%,52%)"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><circle cx="${80+i*27%240}" cy="70" r="34" fill="hsl(${(h+180)%360},80%,70%)"/><path d="${m}" fill="hsl(${h},45%,28%)" stroke="hsl(${h},45%,28%)" stroke-width="16" stroke-linejoin="round"/><text x="200" y="292" font-family="sans-serif" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">${i+1}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+const PHOTOS=[];
+ALBUMS.forEach((a,ai)=>{a.items=[];for(let i=0;i<a.n;i++){const p={id:ai+'/'+i,album:ai,src:a.file?a.file:placeholder(a,i),fix:false};a.items.push(p);PHOTOS.push(p)}});
+// 8 feste Fotos für Level 1: gemischt aus den Alben
+PHOTOS.filter((p,k)=>k%4===0).slice(0,8).forEach(p=>p.fix=true);
+const FIXED=PHOTOS.filter(p=>p.fix);
+const byId=Object.fromEntries(PHOTOS.map(p=>[p.id,p]));
+
+/* ===== Zustand ===== */
+const $=i=>document.getElementById(i);
+const KEY='familienMemory1';
+let P={step:0,max:0,stars:[0,0,0,0,0,0,0],found:[],snd:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)P=Object.assign(P,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+let G={deck:[],up:[],done:[]};
+let busy=false,pending=false,miss=0;
+const pairsOf=s=>2+Math.floor(s/3),lvOf=s=>s%3+1;
+
+/* ===== Ton ===== */
+let ac=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function tone(f,t,d,v=.18,type='sine'){const a=ac;if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(v,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.05)}
+function sndPair(){if(!P.snd||!audio())return;[[784,0],[988,.12],[1319,.24]].forEach(([f,t])=>tone(f,t,.5,.16,'triangle'))}
+function sndWin(){if(!P.snd||!audio())return;[[523,0],[659,.15],[784,.3],[1047,.45],[784,.65],[1047,.8]].forEach(([f,t],k)=>tone(f,t,k==5?1.2:.35,.17,'triangle'));tone(523,.8,1.2,.08,'sine');tone(659,.8,1.2,.08,'sine')}
+addEventListener('pointerdown',audio,{once:true});
+
+/* ===== Spiel ===== */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pickPhotos(n,lv){
+  if(lv===1)return FIXED.slice(0,n).map(p=>p.id);
+  const keep=lv===2?Math.ceil(n/2):0;
+  const fixed=shuffle(FIXED.slice(0,n).map(p=>p.id)).slice(0,keep);
+  const rest=shuffle(PHOTOS.filter(p=>!fixed.includes(p.id)&&!(lv===2&&p.fix&&FIXED.indexOf(p)<n)).map(p=>p.id));
+  return fixed.concat(rest.slice(0,n-keep));
+}
+function newGame(){
+  const n=pairsOf(P.step),lv=lvOf(P.step),ids=pickPhotos(n,lv);
+  G={deck:shuffle([...ids,...ids]),up:[],done:[]};
+  pending=false;miss=0;
+  render();snap();
+  const pv=lv===1?3000:lv===2?1500:0;
+  if(pv){busy=true;setTimeout(()=>{cards().forEach(c=>c.classList.add('up'))},250);setTimeout(()=>{cards().forEach(c=>c.classList.remove('up'));setTimeout(()=>busy=false,400)},250+pv)}
+}
+const cards=()=>[...$('grid').children];
+function layout(){
+  const g=$('grid'),n=G.deck.length,W=g.clientWidth,H=g.clientHeight,gap=6;let best=null;
+  for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=(W-gap*(c-1))/c,h=(H-gap*(r-1))/r;const ar=w/h;let s=Math.min(w,h*1.33)*(ar>2.2||ar<.45?.6:1)-(c*r-n)*2;if(!best||s>best.s)best={s,c,r}}
+  g.style.gridTemplateColumns=`repeat(${best.c},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${best.r},minmax(0,1fr))`;
+}
+const back='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="8"/><circle cx="50" cy="50" r="13" fill="#fff"/></svg>';
+function render(){
+  const n=pairsOf(P.step),lv=lvOf(P.step);
+  $('pairsLbl').textContent=n+' Paare';
+  [...$('lv').children].forEach((s,k)=>s.classList.toggle('on',k===lv-1));
+  $('grid').innerHTML=G.deck.map((id,i)=>`<button class="c${G.done.includes(i)?' done':''}${G.up.includes(i)?' up':''}" data-i="${i}" aria-label="Karte ${i+1}"><div class="in"><div class="b">${back}</div><div class="f"><img alt="" draggable="false"></div></div></button>`).join('');
+  cards().forEach((c,i)=>c.querySelector('img').src=byId[G.deck[i]]?.src||'');
+  layout();
+}
+function closePending(){const cs=cards();G.up.forEach(i=>cs[i].classList.remove('up'));G.up=[];pending=false;snap();
+  if(lvOf(P.step)===1&&miss>=3){miss=0;hint()}}
+function hint(){const cs=cards(),open=G.deck.map((id,i)=>i).filter(i=>!G.done.includes(i));if(!open.length)return;const id=G.deck[open[0]];open.filter(i=>G.deck[i]===id).forEach(i=>{cs[i].classList.remove('hint');void cs[i].offsetWidth;cs[i].classList.add('hint');setTimeout(()=>cs[i].classList.remove('hint'),1700)})}
+function tap(i){
+  if(busy)return;
+  if(pending){closePending();return}
+  if(i==null||G.up.includes(i)||G.done.includes(i))return;
+  const cs=cards();G.up.push(i);cs[i].classList.add('up');
+  if(G.up.length<2){snap();return}
+  const [a,b]=G.up;
+  if(G.deck[a]===G.deck[b]){
+    G.done.push(a,b);G.up=[];miss=0;busy=true;
+    const id=G.deck[a];if(!P.found.includes(id)){P.found.push(id);save()}
+    snap();
+    setTimeout(()=>{cs[a].classList.add('done');cs[b].classList.add('done');sndPair();zoom(id)},450);
+  }else{pending=true;miss++;snap()}
+}
+function zoom(id){
+  const z=$('zoom');z.innerHTML='';const im=document.createElement('img');im.src=byId[id].src;im.alt='';z.appendChild(im);z.classList.add('on');
+  const won=G.done.length===G.deck.length;
+  clearTimeout(zoom.t);zoom.t=setTimeout(()=>{z.classList.remove('on');busy=false;if(won)win()},2200);
+}
+$('zoom').addEventListener('click',()=>{clearTimeout(zoom.t);$('zoom').classList.remove('on');busy=false;if(G.done.length===G.deck.length&&G.deck.length)win()});
+
+const starSvg='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const starsHtml=(nw)=>P.stars.map((t,k)=>`<div class="st t${t}${nw===k?' new':''}">${starSvg}<span>${k+2}</span></div>`).join('');
+function win(){
+  if($('win').classList.contains('on'))return;
+  const n=pairsOf(P.step),lv=lvOf(P.step);let nw=-1,msg='';
+  if(lv===3){const k=n-2,old=P.stars[k];P.stars[k]=Math.min(4,old+1);nw=k;
+    msg=old===0?`Stufe 3 mit ${n} Paaren geschafft – ein neuer Stern!`:old<4?`Der Stern für ${n} Paare leuchtet jetzt ${['','weiß','blau','gold','funkelnd'][P.stars[k]]}!`:`Wieder ${n} Paare auf Stufe 3 geschafft!`;
+    if(P.stars.every(t=>t>0)&&old===0&&k===6)msg='Alle sieben Sterne gesammelt – großartig!';}
+  else msg=`${n} Paare, Stufe ${lv} geschafft.`;
+  if(P.step<20)P.step++;P.max=Math.max(P.max,P.step);save();
+  sndWin();
+  $('winBox').innerHTML=`<h2>Herzlichen Glückwunsch!</h2><p>${msg}</p><div class="stars">${starsHtml(nw)}</div><button class="big" id="again">Neues Spiel starten</button>`;
+  $('win').classList.add('on');
+  $('again').onclick=()=>{$('win').classList.remove('on');newGame()};
+}
+
+$('board').addEventListener('click',e=>{const c=e.target.closest('.c');tap(c?+c.dataset.i:null)});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,100)});
+
+/* ===== Einstellungen ===== */
+function openSet(){
+  let h='';
+  for(let r=0;r<7;r++){h+=`<span class="rl">${r+2} Paare</span>`;for(let l=0;l<3;l++){const s=r*3+l;h+=`<button class="lb k${l+1}${s===P.step?' cur':''}" data-s="${s}">${l+1}</button>`}h+=`<div class="st t${P.stars[r]}">${starSvg}</div>`}
+  $('lvgrid').innerHTML=h;
+  $('sndTg').textContent=P.snd?'An':'Aus';$('sndTg').classList.toggle('on',P.snd);
+  $('reset').textContent='Zurücksetzen';$('reset').dataset.c='';
+  $('set').classList.add('on');
+}
+$('setBtn').onclick=openSet;
+$('lvgrid').addEventListener('click',e=>{const b=e.target.closest('.lb');if(!b)return;P.step=+b.dataset.s;save();$('set').classList.remove('on');newGame()});
+$('sndTg').onclick=()=>{P.snd=!P.snd;save();$('sndTg').textContent=P.snd?'An':'Aus';$('sndTg').classList.toggle('on',P.snd);if(P.snd){audio();sndPair()}};
+$('reset').onclick=()=>{const b=$('reset');if(!b.dataset.c){b.dataset.c='1';b.textContent='Wirklich? Nochmal tippen';return}
+  P={step:0,max:0,stars:[0,0,0,0,0,0,0],found:[],snd:P.snd};save();$('set').classList.remove('on');newGame()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('on'));
+
+/* ===== Alben ===== */
+let vList=[],vIdx=0;
+function openAlb(){
+  $('albList').innerHTML=ALBUMS.map((a,ai)=>{const got=a.items.filter(p=>P.found.includes(p.id));
+    return `<div class="alb"><h3>${esc(a.name)}<span>${got.length} von ${a.items.length}</span></h3><div class="thumbs">${a.items.map(p=>P.found.includes(p.id)?`<button class="th" data-id="${p.id}" aria-label="Foto ansehen"><img alt="" src="${p.src}"></button>`:`<div class="th">?</div>`).join('')}</div></div>`}).join('');
+  $('alb').classList.add('on');
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('albBtn').onclick=openAlb;
+$('albList').addEventListener('click',e=>{const t=e.target.closest('.th[data-id]');if(!t)return;const p=byId[t.dataset.id];vList=ALBUMS[p.album].items.filter(x=>P.found.includes(x.id));vIdx=vList.indexOf(p);showV();$('view').classList.add('on')});
+function showV(){const p=vList[vIdx];$('viewImg').innerHTML='';const im=document.createElement('img');im.src=p.src;im.alt='';$('viewImg').appendChild(im);$('vCap').textContent=`${ALBUMS[p.album].name} · ${vIdx+1}/${vList.length}`}
+$('vPrev').onclick=()=>{vIdx=(vIdx-1+vList.length)%vList.length;showV()};
+$('vNext').onclick=()=>{vIdx=(vIdx+1)%vList.length;showV()};
+addEventListener('keydown',e=>{if($('view').classList.contains('on')){if(e.key==='ArrowLeft')$('vPrev').click();if(e.key==='ArrowRight')$('vNext').click()}if(e.key==='Escape')['view','alb','set'].some(id=>$(id).classList.contains('on')&&($(id).classList.remove('on'),1))});
+
+/* ===== Neu laden ohne Verlust ===== */
+function snap(){try{window.claude?.hot?.snapshot(()=>({step:P.step,deck:G.deck,done:G.done}))}catch(e){}}
+function start(d){
+  if(d&&d.step===P.step&&Array.isArray(d.deck)&&d.deck.length===pairsOf(P.step)*2&&d.deck.every(id=>byId[id])){G={deck:d.deck,up:[],done:d.done||[]};render();snap()}
+  else newGame();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
