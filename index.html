@@ -17,7 +17,8 @@
 <style>
 :root{color-scheme:dark;--bg:#0b3d4a;--bar:#082d37;--ink:#fff;--soft:#b9d6dc;--card:#fff;--back:#ff7a59;--acc:#ffd166;--l1:#2bb673;--l2:#f4c430;--l3:#e63946;--blue:#4aa3ff;--gold:#ffc93c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
+body{position:fixed;inset:0;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
 button:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
@@ -26,7 +27,7 @@ button:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
 </head>
 <body>
 <style>
-#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{position:fixed;top:0;left:0;right:0;height:var(--vh,100dvh);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .top{flex:none;height:56px;display:flex;align-items:center;gap:10px;padding:0 8px;background:var(--bar)}
 .badge{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
 .lv{display:flex;gap:4px}
@@ -88,7 +89,7 @@ h2{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:0 0 10px}
 .panel{max-width:760px;margin:0 auto}
 .ph{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .ph h2{flex:1;margin:0;font-size:32px}
-.close{background:rgba(255,255,255,.14);border-radius:8px;padding:10px 18px;min-height:52px;font-weight:700}
+.close{background:var(--acc);color:#1b1b1b;border:3px solid #fff;border-radius:10px;padding:10px 22px;min-height:56px;font-weight:700;font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
 h3{font-size:20px;margin:22px 0 10px}
 .lvgrid{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:6px;align-items:center}
 .lvgrid .rl{font-weight:700;padding-right:6px}
@@ -124,13 +125,14 @@ h3{font-size:20px;margin:22px 0 10px}
 .vw .vi{flex:1;display:grid;place-items:center;padding:12px;min-height:0}
 .vw .vi img{max-width:100%;max-height:100%;border-radius:6px}
 .vb{display:flex;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom));justify-content:space-between;align-items:center}
-.vb button{background:rgba(255,255,255,.14);border-radius:8px;min-height:56px;min-width:80px;font-weight:700;font-size:22px;padding:0 16px}
+.vb button{border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.6);background:rgba(255,255,255,.18);border-radius:8px;min-height:56px;min-width:80px;font-weight:700;font-size:22px;padding:0 16px}
+.vb .close{background:var(--acc);color:#1b1b1b}
 </style>
 <div class="ov" id="alb"><div class="panel">
   <div class="ph"><h2>Alben</h2><button class="close" data-close="alb">Zurück</button></div>
   <div id="albList"></div>
 </div></div>
-<div class="ov" id="view"><div class="vw"><div class="vi" id="viewImg"></div><div class="vb"><button id="vPrev" aria-label="Vorheriges Foto">‹</button><span id="vCap" class="small"></span><button id="vNext" aria-label="Nächstes Foto">›</button></div><div class="vb" style="justify-content:center;padding-top:0"><button data-close="view">Schließen</button></div></div></div>
+<div class="ov" id="view"><div class="vw"><div class="vi" id="viewImg"></div><div class="vb"><button id="vPrev" aria-label="Vorheriges Foto">‹</button><span id="vCap" class="small"></span><button id="vNext" aria-label="Nächstes Foto">›</button></div><div class="vb" style="justify-content:center;padding-top:0"><button class="close" data-close="view">Schließen</button></div></div></div>
 
 <script>
 {
@@ -139,6 +141,7 @@ h3{font-size:20px;margin:22px 0 10px}
    FIXED_IDS = die 8 festen Fotos fuer Stufe 1, in der Reihenfolge, in der sie dazukommen. */
 const ALBUMS=[{"name":"Wolfgang und Anne auf Reisen","dir":"01","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021","022","023","024","025","026","027","028","029","030","031","032","033","034","035","036","037","038","039","040","041","042","043","044","045"]},{"name":"Anne Familiensammlung","dir":"02","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021","022","023","024","025","026","027","028","029","030","031","032","033"]},{"name":"Meyer Historisch","dir":"03","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016"]},{"name":"Soest Rosenstrasse","dir":"04","files":["001","002","003","004","005","006","007","008","009"]},{"name":"Wolfgang Realschule","dir":"05","files":["001","002","003","004"]},{"name":"Rolfing Fotobuch","dir":"06","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021","022","023","024","025","026","027"]},{"name":"Dortmund Garten","dir":"07","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014"]},{"name":"Jan-Eric und Familie","dir":"08","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021"]},{"name":"Gerit und Familie","dir":"09","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019"]},{"name":"Sebastian und Thomas Fotobuch","dir":"10","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021","022","023","024"]}];
 const FIXED_IDS=["1/037", "2/019", "10/003", "3/002", "2/016", "7/006", "1/004", "2/022"];
+const FOCUS={"1/001":[50,40],"1/002":[16,23],"1/003":[53,17],"1/004":[36,34],"1/005":[55,30],"1/006":[50,12],"1/007":[48,34],"1/008":[59,45],"1/009":[15,65],"1/010":[22,32],"1/011":[50,40],"1/012":[50,29],"1/013":[60,47],"1/014":[54,30],"1/015":[43,64],"1/016":[50,12],"1/017":[50,40],"1/018":[37,28],"1/019":[50,12],"1/020":[50,12],"1/021":[96,87],"1/022":[50,12],"1/023":[9,33],"1/024":[59,43],"1/025":[42,32],"1/026":[50,12],"1/027":[55,6],"1/028":[50,40],"1/029":[21,21],"1/030":[45,68],"1/031":[63,10],"1/032":[26,21],"1/033":[47,15],"1/034":[49,30],"1/035":[50,12],"1/036":[63,31],"1/037":[47,30],"1/038":[48,22],"1/039":[46,46],"1/040":[90,5],"1/041":[38,10],"1/042":[51,26],"1/043":[50,40],"1/044":[51,40],"1/045":[21,59],"2/001":[27,55],"2/002":[46,22],"2/003":[50,19],"2/004":[53,30],"2/005":[73,17],"2/006":[69,32],"2/007":[50,40],"2/008":[38,56],"2/009":[50,40],"2/010":[50,40],"2/011":[40,43],"2/012":[85,30],"2/013":[50,40],"2/014":[50,40],"2/015":[64,38],"2/016":[85,34],"2/017":[50,12],"2/018":[37,21],"2/019":[50,40],"2/020":[48,27],"2/021":[59,51],"2/022":[50,12],"2/023":[44,30],"2/024":[56,49],"2/025":[52,24],"2/026":[50,40],"2/027":[23,21],"2/028":[27,24],"2/029":[77,16],"2/030":[50,12],"2/031":[58,24],"2/032":[55,33],"2/033":[50,12],"3/001":[51,20],"3/002":[50,40],"3/003":[46,14],"3/004":[50,40],"3/005":[48,0],"3/006":[46,30],"3/007":[61,30],"3/008":[50,12],"3/009":[39,50],"3/010":[51,9],"3/011":[55,26],"3/012":[78,27],"3/013":[28,45],"3/014":[37,33],"3/015":[35,63],"3/016":[46,16],"4/001":[50,12],"4/002":[50,40],"4/003":[50,12],"4/004":[50,12],"4/005":[50,40],"4/006":[50,12],"4/007":[50,40],"4/008":[50,40],"4/009":[50,12],"5/001":[50,32],"5/002":[71,42],"5/003":[26,22],"5/004":[50,40],"6/001":[50,40],"6/002":[50,40],"6/003":[48,20],"6/004":[12,60],"6/005":[50,12],"6/006":[47,25],"6/007":[46,18],"6/008":[51,40],"6/009":[38,41],"6/010":[50,12],"6/011":[38,19],"6/012":[50,40],"6/013":[55,13],"6/014":[51,27],"6/015":[47,22],"6/016":[44,52],"6/017":[73,12],"6/018":[79,13],"6/019":[55,49],"6/020":[50,17],"6/021":[77,38],"6/022":[50,40],"6/023":[49,34],"6/024":[47,30],"6/025":[73,26],"6/026":[52,33],"6/027":[43,25],"7/001":[62,30],"7/002":[61,53],"7/003":[37,61],"7/004":[50,40],"7/005":[56,46],"7/006":[50,40],"7/007":[9,52],"7/008":[50,40],"7/009":[50,40],"7/010":[50,40],"7/011":[50,67],"7/012":[50,40],"7/013":[50,40],"7/014":[50,12],"8/001":[40,48],"8/002":[48,45],"8/003":[52,44],"8/004":[53,41],"8/005":[50,40],"8/006":[50,40],"8/007":[75,57],"8/008":[65,28],"8/009":[48,25],"8/010":[65,48],"8/011":[41,22],"8/012":[50,40],"8/013":[39,40],"8/014":[54,30],"8/015":[31,27],"8/016":[50,40],"8/017":[51,41],"8/018":[62,16],"8/019":[14,36],"8/020":[46,28],"8/021":[47,43],"9/001":[27,30],"9/002":[45,30],"9/003":[33,30],"9/004":[36,17],"9/005":[50,40],"9/006":[50,12],"9/007":[60,22],"9/008":[30,42],"9/009":[56,29],"9/010":[53,10],"9/011":[35,30],"9/012":[61,9],"9/013":[55,50],"9/014":[50,40],"9/015":[57,37],"9/016":[47,29],"9/017":[50,40],"9/018":[50,40],"9/019":[58,49],"10/001":[50,40],"10/002":[46,57],"10/003":[19,20],"10/004":[74,73],"10/005":[57,30],"10/006":[56,46],"10/007":[50,40],"10/008":[64,30],"10/009":[46,22],"10/010":[38,6],"10/011":[84,6],"10/012":[51,9],"10/013":[67,34],"10/014":[55,41],"10/015":[50,12],"10/016":[71,22],"10/017":[56,28],"10/018":[50,40],"10/019":[13,30],"10/020":[54,30],"10/021":[61,30],"10/022":[58,61],"10/023":[50,12],"10/024":[50,40]};
 const PHOTOS=[];
 ALBUMS.forEach((a,ai)=>{a.items=a.files.map(n=>{const p={id:(ai+1)+'/'+n,album:ai,src:`fotos/${a.dir}/${n}.jpg`,thumb:`fotos/${a.dir}/${n}_t.jpg`,fix:false};PHOTOS.push(p);return p})});
 const byId=Object.fromEntries(PHOTOS.map(p=>[p.id,p]));
@@ -188,7 +191,7 @@ function newGame(){
 }
 const cards=()=>[...$('grid').children];
 function layout(){
-  const g=$('grid'),n=G.deck.length,W=g.clientWidth,H=g.clientHeight,gap=6;let best=null;
+  const g=$('grid'),n=G.deck.length;if(!n)return;const W=g.clientWidth,H=g.clientHeight,gap=6;let best=null;
   for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=(W-gap*(c-1))/c,h=(H-gap*(r-1))/r;const ar=w/h;let s=Math.min(w,h*1.33)*(ar>2.2||ar<.45?.6:1)-(c*r-n)*2;if(!best||s>best.s)best={s,c,r}}
   g.style.gridTemplateColumns=`repeat(${best.c},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${best.r},minmax(0,1fr))`;
 }
@@ -198,7 +201,7 @@ function render(){
   $('pairsLbl').textContent=n+' Paare';
   [...$('lv').children].forEach((s,k)=>s.classList.toggle('on',k===lv-1));
   $('grid').innerHTML=G.deck.map((id,i)=>`<button class="c${G.done.includes(i)?' done':''}${G.up.includes(i)?' up':''}" data-i="${i}" aria-label="Karte ${i+1}"><div class="in"><div class="b">${back}</div><div class="f"><img alt="" draggable="false"></div></div></button>`).join('');
-  cards().forEach((c,i)=>c.querySelector('img').src=byId[G.deck[i]]?.src||'');
+  cards().forEach((c,i)=>{const id=G.deck[i],im=c.querySelector('img'),f=FOCUS[id]||[50,40];im.src=byId[id]?.src||'';im.style.objectPosition=f[0]+'% '+f[1]+'%'});
   layout();
 }
 function closePending(){const cs=cards();G.up.forEach(i=>cs[i].classList.remove('up'));G.up=[];pending=false;snap();
@@ -242,7 +245,10 @@ function win(){
 }
 
 $('board').addEventListener('click',e=>{const c=e.target.closest('.c');tap(c?+c.dataset.i:null)});
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,100)});
+function fit(){const h=window.visualViewport?.height||innerHeight;document.documentElement.style.setProperty('--vh',h+'px');scrollTo(0,0);layout()}
+let rt;const refit=()=>{clearTimeout(rt);rt=setTimeout(fit,80)};
+addEventListener('resize',refit);addEventListener('orientationchange',refit);window.visualViewport?.addEventListener('resize',refit);
+fit();
 
 /* ===== Einstellungen ===== */
 function openSet(){
@@ -264,7 +270,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.c
 let vList=[],vIdx=0;
 function openAlb(){
   $('albList').innerHTML=ALBUMS.map((a,ai)=>{const got=a.items.filter(p=>P.found.includes(p.id));
-    return `<div class="alb"><h3>${esc(a.name)}<span>${got.length} von ${a.items.length}</span></h3><div class="thumbs">${a.items.map(p=>P.found.includes(p.id)?`<button class="th" data-id="${p.id}" aria-label="Foto ansehen"><img alt="" loading="lazy" src="${p.thumb}"></button>`:`<div class="th">?</div>`).join('')}</div></div>`}).join('');
+    return `<div class="alb"><h3>${esc(a.name)}<span>${got.length} von ${a.items.length}</span></h3><div class="thumbs">${a.items.map(p=>P.found.includes(p.id)?`<button class="th" data-id="${p.id}" aria-label="Foto ansehen"><img alt="" loading="lazy" src="${p.thumb}" style="object-position:${(FOCUS[p.id]||[50,40]).join('% ')}%"></button>`:`<div class="th">?</div>`).join('')}</div></div>`}).join('');
   $('alb').classList.add('on');
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
