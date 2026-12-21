@@ -96,7 +96,7 @@ h3{font-size:20px;margin:22px 0 10px}
 .lb{min-height:52px;border-radius:6px;font-weight:700;font-size:20px;color:#1b1b1b}
 .lb.k1{background:var(--l1)}.lb.k2{background:var(--l2)}.lb.k3{background:var(--l3);color:#fff}
 .lb.cur{box-shadow:0 0 0 4px #fff}
-.lb.lock{opacity:.35}
+.lb.lock{opacity:.35;cursor:not-allowed;font-size:18px}
 .lvgrid .st svg{width:34px;height:34px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.12)}
 .tg{min-width:96px;min-height:48px;border-radius:24px;font-weight:700;background:rgba(255,255,255,.14)}
@@ -108,7 +108,7 @@ h3{font-size:20px;margin:22px 0 10px}
   <div class="ph"><h2>Einstellungen</h2><button class="close" data-close="set">Zurück</button></div>
   <h3>Level wählen</h3>
   <div class="lvgrid" id="lvgrid"></div>
-  <p class="small" style="margin-top:8px">Ein Stern gibt es für jede geschaffte Stufe 3. Wird sie erneut geschafft, wird der Stern blau, dann gold, dann funkelnd.</p>
+  <p class="small" style="margin-top:8px">Geschaffte Level und das nächste sind frei wählbar. Ein Stern gibt es für jede geschaffte Stufe 3. Wird sie erneut geschafft, wird der Stern blau, dann gold, dann funkelnd.</p>
   <div class="row"><span>Töne</span><button class="tg" id="sndTg">An</button></div>
   <div class="row"><span>Fortschritt zurücksetzen</span><button class="warn" id="reset">Zurücksetzen</button></div>
 </div></div>
@@ -253,14 +253,14 @@ fit();
 /* ===== Einstellungen ===== */
 function openSet(){
   let h='';
-  for(let r=0;r<7;r++){h+=`<span class="rl">${r+2} Paare</span>`;for(let l=0;l<3;l++){const s=r*3+l;h+=`<button class="lb k${l+1}${s===P.step?' cur':''}" data-s="${s}">${l+1}</button>`}h+=`<div class="st t${P.stars[r]}">${starSvg}</div>`}
+  for(let r=0;r<7;r++){h+=`<span class="rl">${r+2} Paare</span>`;for(let l=0;l<3;l++){const s=r*3+l;const lk=s>P.max;h+=`<button class="lb k${l+1}${s===P.step?' cur':''}${lk?' lock':''}" data-s="${s}"${lk?' disabled aria-label="gesperrt"':''}>${lk?'🔒':l+1}</button>`}h+=`<div class="st t${P.stars[r]}">${starSvg}</div>`}
   $('lvgrid').innerHTML=h;
   $('sndTg').textContent=P.snd?'An':'Aus';$('sndTg').classList.toggle('on',P.snd);
   $('reset').textContent='Zurücksetzen';$('reset').dataset.c='';
   $('set').classList.add('on');
 }
 $('setBtn').onclick=openSet;
-$('lvgrid').addEventListener('click',e=>{const b=e.target.closest('.lb');if(!b)return;P.step=+b.dataset.s;save();$('set').classList.remove('on');newGame()});
+$('lvgrid').addEventListener('click',e=>{const b=e.target.closest('.lb');if(!b||b.disabled||+b.dataset.s>P.max)return;P.step=+b.dataset.s;save();$('set').classList.remove('on');newGame()});
 $('sndTg').onclick=()=>{P.snd=!P.snd;save();$('sndTg').textContent=P.snd?'An':'Aus';$('sndTg').classList.toggle('on',P.snd);if(P.snd){audio();sndPair()}};
 $('reset').onclick=()=>{const b=$('reset');if(!b.dataset.c){b.dataset.c='1';b.textContent='Wirklich? Nochmal tippen';return}
   P={step:0,max:0,stars:[0,0,0,0,0,0,0],found:[],snd:P.snd};save();$('set').classList.remove('on');newGame()};
