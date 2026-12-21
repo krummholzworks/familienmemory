@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Familien-Memory</title>
-<meta name="claude:search" content="Ein Foto-Memory im Vollbild: Kartenpaare mit Familienfotos aufdecken und finden, von 2 bis 8 Paaren in je drei Schwierigkeitsstufen. Große Karten auf petrolfarbenem Grund, Töne bei gefundenen Paaren, Sterne als Belohnung und Fotoalben mit allen entdeckten Bildern. Auch bekannt als Pairs, Concentration oder Bilder-Memory.">
+<meta name="claude:search" content="Ein Foto-Memory im Vollbild: Kartenpaare mit echten Familienfotos aufdecken und finden, von 2 bis 8 Paaren in je drei Schwierigkeitsstufen. Große Karten auf petrolfarbenem Grund, Töne bei gefundenen Paaren, Sterne als Belohnung und Fotoalben mit allen entdeckten Bildern. Auch bekannt als Pairs, Concentration oder Bilder-Memory.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -135,35 +135,19 @@ h3{font-size:20px;margin:22px 0 10px}
 <script>
 {
 /* ===== FOTO-DATENBANK =====
-   Später: echte Fotos als Dateien, z. B. {file:"fotos/urlaub-1978/01.jpg"}.
-   fix:true = feste Fotos für Level 1 (genau 8). Jetzt: gezeichnete Platzhalter. */
-const ALBUMS=[
- {name:'Beispielalbum Sommer',hue:30,n:10},
- {name:'Beispielalbum Familie',hue:200,n:10},
- {name:'Beispielalbum Reisen',hue:130,n:10}
-];
-const motifs=[
- 'M0 230 Q100 160 200 210 T400 190 V300 H0Z',
- 'M140 260 V160 L200 110 L260 160 V260Z',
- 'M200 260 V180 M200 90 C140 100 140 190 200 190 C260 190 260 100 200 90Z',
- 'M60 260 L160 120 L230 210 L280 150 L360 260Z',
- 'M120 250 Q200 120 280 250Z'
-];
-function placeholder(a,i){
-  const h=(a.hue+i*23)%360,m=motifs[i%5];
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},70%,78%)"/><stop offset="1" stop-color="hsl(${h},55%,52%)"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><circle cx="${80+i*27%240}" cy="70" r="34" fill="hsl(${(h+180)%360},80%,70%)"/><path d="${m}" fill="hsl(${h},45%,28%)" stroke="hsl(${h},45%,28%)" stroke-width="16" stroke-linejoin="round"/><text x="200" y="292" font-family="sans-serif" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">${i+1}</text></svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-}
+   Fotos liegen unter fotos/<Album-Nr>/<Nr>.jpg (gross) und <Nr>_t.jpg (Vorschau).
+   FIXED_IDS = die 8 festen Fotos fuer Stufe 1, in der Reihenfolge, in der sie dazukommen. */
+const ALBUMS=[{"name":"Wolfgang und Anne auf Reisen","dir":"01","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021","022","023","024","025","026","027","028","029","030","031","032","033","034","035","036","037","038","039","040","041","042","043","044","045"]},{"name":"Anne Familiensammlung","dir":"02","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021","022","023","024","025","026","027","028","029","030","031","032","033"]},{"name":"Meyer Historisch","dir":"03","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016"]},{"name":"Soest Rosenstrasse","dir":"04","files":["001","002","003","004","005","006","007","008","009"]},{"name":"Wolfgang Realschule","dir":"05","files":["001","002","003","004"]},{"name":"Rolfing Fotobuch","dir":"06","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021","022","023","024","025","026","027"]},{"name":"Dortmund Garten","dir":"07","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014"]},{"name":"Jan-Eric und Familie","dir":"08","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021"]},{"name":"Gerit und Familie","dir":"09","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019"]},{"name":"Sebastian und Thomas Fotobuch","dir":"10","files":["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018","019","020","021","022","023","024"]}];
+const FIXED_IDS=["1/037", "2/019", "10/003", "3/002", "2/016", "7/006", "1/004", "2/022"];
 const PHOTOS=[];
-ALBUMS.forEach((a,ai)=>{a.items=[];for(let i=0;i<a.n;i++){const p={id:ai+'/'+i,album:ai,src:a.file?a.file:placeholder(a,i),fix:false};a.items.push(p);PHOTOS.push(p)}});
-// 8 feste Fotos für Level 1: gemischt aus den Alben
-PHOTOS.filter((p,k)=>k%4===0).slice(0,8).forEach(p=>p.fix=true);
-const FIXED=PHOTOS.filter(p=>p.fix);
+ALBUMS.forEach((a,ai)=>{a.items=a.files.map(n=>{const p={id:(ai+1)+'/'+n,album:ai,src:`fotos/${a.dir}/${n}.jpg`,thumb:`fotos/${a.dir}/${n}_t.jpg`,fix:false};PHOTOS.push(p);return p})});
 const byId=Object.fromEntries(PHOTOS.map(p=>[p.id,p]));
+const FIXED=FIXED_IDS.map(id=>byId[id]).filter(Boolean);
+FIXED.forEach(p=>p.fix=true);
 
 /* ===== Zustand ===== */
 const $=i=>document.getElementById(i);
-const KEY='familienMemory1';
+const KEY='familienMemory2';
 let P={step:0,max:0,stars:[0,0,0,0,0,0,0],found:[],snd:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)P=Object.assign(P,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -194,7 +178,13 @@ function newGame(){
   pending=false;miss=0;
   render();snap();
   const pv=lv===1?3000:lv===2?1500:0;
-  if(pv){busy=true;setTimeout(()=>{cards().forEach(c=>c.classList.add('up'))},250);setTimeout(()=>{cards().forEach(c=>c.classList.remove('up'));setTimeout(()=>busy=false,400)},250+pv)}
+  busy=true;
+  const loads=ids.map(id=>new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=byId[id].src}));
+  Promise.race([Promise.all(loads),new Promise(r=>setTimeout(r,5000))]).then(()=>{
+    if(!pv){busy=false;return}
+    cards().forEach(c=>c.classList.add('up'));
+    setTimeout(()=>{cards().forEach(c=>c.classList.remove('up'));setTimeout(()=>busy=false,400)},pv);
+  });
 }
 const cards=()=>[...$('grid').children];
 function layout(){
@@ -274,7 +264,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.c
 let vList=[],vIdx=0;
 function openAlb(){
   $('albList').innerHTML=ALBUMS.map((a,ai)=>{const got=a.items.filter(p=>P.found.includes(p.id));
-    return `<div class="alb"><h3>${esc(a.name)}<span>${got.length} von ${a.items.length}</span></h3><div class="thumbs">${a.items.map(p=>P.found.includes(p.id)?`<button class="th" data-id="${p.id}" aria-label="Foto ansehen"><img alt="" src="${p.src}"></button>`:`<div class="th">?</div>`).join('')}</div></div>`}).join('');
+    return `<div class="alb"><h3>${esc(a.name)}<span>${got.length} von ${a.items.length}</span></h3><div class="thumbs">${a.items.map(p=>P.found.includes(p.id)?`<button class="th" data-id="${p.id}" aria-label="Foto ansehen"><img alt="" loading="lazy" src="${p.thumb}"></button>`:`<div class="th">?</div>`).join('')}</div></div>`}).join('');
   $('alb').classList.add('on');
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
