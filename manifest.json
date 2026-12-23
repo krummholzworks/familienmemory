@@ -1,1 +1,18 @@
-{"name":"Familien-Memory","short_name":"Memory","start_url":"./","display":"standalone","orientation":"any","background_color":"#0b3d4a","theme_color":"#082d37","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "./",
+  "name": "Familien-Memory",
+  "short_name": "Memory",
+  "description": "Memory mit Familienfotos",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b3d4a",
+  "theme_color": "#082d37",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

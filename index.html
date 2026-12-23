@@ -161,9 +161,21 @@ const pairsOf=s=>2+Math.floor(s/3),lvOf=s=>s%3+1;
 /* ===== Ton ===== */
 let ac=null;
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
-function tone(f,t,d,v=.18,type='sine'){const a=ac;if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(v,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.05)}
-function sndPair(){if(!P.snd||!audio())return;[[784,0],[988,.12],[1319,.24]].forEach(([f,t])=>tone(f,t,.5,.16,'triangle'))}
-function sndWin(){if(!P.snd||!audio())return;[[523,0],[659,.15],[784,.3],[1047,.45],[784,.65],[1047,.8]].forEach(([f,t],k)=>tone(f,t,k==5?1.2:.35,.17,'triangle'));tone(523,.8,1.2,.08,'sine');tone(659,.8,1.2,.08,'sine')}
+let out=null;
+function bus(a){if(!out){const c=a.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=4;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.connect(c).connect(a.destination);out=lp}return out}
+// weicher Marimba-/Kalimba-Ton: Grundton + leiser Oberton, schnell abklingend
+function pluck(a,f,t,dur=1.4,v=.28){const T=a.currentTime+t,o=bus(a);
+  [[1,v,dur],[3.99,v*.12,dur*.18],[2,v*.08,dur*.4]].forEach(([m,g0,d])=>{const os=a.createOscillator(),g=a.createGain();os.type='sine';os.frequency.value=f*m;
+    g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(g0,T+.006);g.gain.exponentialRampToValueAtTime(.0008,T+d);os.connect(g).connect(o);os.start(T);os.stop(T+d+.05)})}
+// "Blubb": kurzer Ton mit schnell steigender Tonhöhe
+function bubble(a,t,v=.32,f0=240,f1=640){const T=a.currentTime+t,o=bus(a),os=a.createOscillator(),g=a.createGain();os.type='sine';
+  os.frequency.setValueAtTime(f0,T);os.frequency.exponentialRampToValueAtTime(f1,T+.07);
+  g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.008);g.gain.exponentialRampToValueAtTime(.001,T+.14);os.connect(g).connect(o);os.start(T);os.stop(T+.2)}
+function sndPair(){const a=P.snd&&audio();if(!a)return;bubble(a,0);pluck(a,523.25,.09,1.2,.22);pluck(a,783.99,.22,1.6,.2)}
+function sndWin(){const a=P.snd&&audio();if(!a)return;
+  [261.63,329.63,392,523.25,659.25].forEach((f,k)=>pluck(a,f,k*.17,1.6,.22));
+  [261.63,329.63,392,523.25].forEach(f=>pluck(a,f,1.05,2.6,.13));
+  bubble(a,.95,.22,220,560);bubble(a,1.15,.18,300,720);bubble(a,1.32,.15,260,680)}
 addEventListener('pointerdown',audio,{once:true});
 
 /* ===== Spiel ===== */
@@ -287,6 +299,7 @@ function start(d){
   if(d&&d.step===P.step&&Array.isArray(d.deck)&&d.deck.length===pairsOf(P.step)*2&&d.deck.every(id=>byId[id])){G={deck:d.deck,up:[],done:d.done||[]};render();snap()}
   else newGame();
 }
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
